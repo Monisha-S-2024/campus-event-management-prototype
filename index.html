@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Event Reporter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-10 flex flex-col items-center">
+    <div class="max-w-4xl w-full bg-white shadow-lg rounded-xl p-6 md:p-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 text-center">Campus Event Reporter</h1>
+        <p class="text-gray-600 mb-8 text-center">Admin Portal</p>
+
+        <!-- UI for Adding Events -->
+        <div id="event-creation" class="bg-gray-50 p-6 rounded-lg mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700">Create New Event</h2>
+            <form id="event-form" class="space-y-4">
+                <div>
+                    <label for="event-name" class="block text-sm font-medium text-gray-700">Event Name</label>
+                    <input type="text" id="event-name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2">
+                </div>
+                <div>
+                    <label for="event-type" class="block text-sm font-medium text-gray-700">Event Type</label>
+                    <select id="event-type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2">
+                        <option value="Workshop">Workshop</option>
+                        <option value="Hackathon">Hackathon</option>
+                        <option value="Tech Talk">Tech Talk</option>
+                        <option value="Fest">Fest</option>
+                        <option value="Seminar">Seminar</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="event-date" class="block text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" id="event-date" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors">Create Event</button>
+            </form>
+        </div>
+
+        <!-- Dashboard with Reports -->
+        <div id="dashboard">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Event Dashboard & Reports</h2>
+            <div id="report-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Reports will be dynamically generated here -->
+            </div>
+        </div>
+
+        <!-- Student & Attendance/Feedback Simulation -->
+        <div id="simulator" class="bg-gray-50 p-6 rounded-lg mt-8 hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700">Simulate Student Actions</h2>
+            <p class="text-gray-600 mb-4">Select an event to simulate student registrations, attendance, and feedback.
+                <br><span class="text-sm font-medium text-red-500">Note: This is an in-memory simulation, data is not persistent.</span>
+            </p>
+            <select id="event-selector" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 mb-4">
+                <option value="">Select an Event</option>
+            </select>
+            
+            <div id="actions" class="space-y-4">
+                <div class="space-y-2">
+                    <h3 class="font-medium text-gray-700">Register Student</h3>
+                    <input type="text" id="student-name" placeholder="Student Name" class="block w-full rounded-md border-gray-300 shadow-sm p-2">
+                    <button onclick="registerStudent()" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors">Register</button>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="font-medium text-gray-700">Mark Attendance</h3>
+                    <select id="attendance-student" class="block w-full rounded-md border-gray-300 shadow-sm p-2">
+                        <option value="">Select a registered student</option>
+                    </select>
+                    <button onclick="markAttendance()" class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 transition-colors">Mark Attended</button>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="font-medium text-gray-700">Submit Feedback</h3>
+                    <select id="feedback-student" class="block w-full rounded-md border-gray-300 shadow-sm p-2">
+                        <option value="">Select an attended student</option>
+                    </select>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="feedback-rating" min="1" max="5" placeholder="Rating (1-5)" class="block w-1/3 rounded-md border-gray-300 shadow-sm p-2">
+                        <textarea id="feedback-comment" placeholder="Your comments (optional)" rows="1" class="block w-2/3 rounded-md border-gray-300 shadow-sm p-2"></textarea>
+                    </div>
+                    <button onclick="submitFeedback()" class="w-full bg-yellow-600 text-white py-2 px-4 rounded-md hover:bg-yellow-700 transition-colors">Submit Feedback</button>
+                </div>
+            </div>
+
+            <!-- Modal for alerts -->
+            <div id="modal" class="fixed inset-0 z-50 overflow-y-auto bg-gray-900 bg-opacity-50 hidden">
+                <div class="flex items-center justify-center min-h-screen">
+                    <div class="bg-white rounded-lg shadow-xl p-6 m-4 max-w-sm w-full">
+                        <div class="text-center">
+                            <h3 id="modal-title" class="text-lg leading-6 font-medium text-gray-900"></h3>
+                            <div class="mt-2">
+                                <p id="modal-message" class="text-sm text-gray-500"></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-center">
+                            <button onclick="closeModal()" type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:text-sm">
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <script>
+        // In-memory "database"
+        let events = [];
+        let students = [];
+        let registrations = [];
+        let eventIdCounter = 1;
+        let studentIdCounter = 1;
+        let registrationIdCounter = 1;
+
+        // Utility function to show modal instead of alert()
+        function showModal(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        // Handles event creation form submission
+        document.getElementById('event-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('event-name').value;
+            const type = document.getElementById('event-type').value;
+            const date = document.getElementById('event-date').value;
+
+            // Simulate API call to create an event
+            const newEvent = {
+                id: eventIdCounter++,
+                name: name,
+                type: type,
+                date: date,
+            };
+            events.push(newEvent);
+            showModal('Success!', `Event "${name}" created.`);
+            updateDashboard();
+            updateEventSelector();
+            this.reset();
+        });
+
+        // Function to register a student for the selected event
+        function registerStudent() {
+            const eventId = document.getElementById('event-selector').value;
+            const studentName = document.getElementById('student-name').value;
+
+            if (!eventId || !studentName) {
+                showModal('Error', 'Please select an event and enter a student name.');
+                return;
+            }
+
+            // Simulate student creation if they don't exist
+            let student = students.find(s => s.name === studentName);
+            if (!student) {
+                student = { id: studentIdCounter++, name: studentName, email: `${studentName.toLowerCase().replace(/\s/g, '')}@college.edu` };
+                students.push(student);
+            }
+
+            // Simulate registration
+            const existingRegistration = registrations.find(r => r.eventId == eventId && r.studentId === student.id);
+            if (existingRegistration) {
+                showModal('Info', `${student.name} is already registered for this event.`);
+                return;
+            }
+
+            const registration = {
+                id: registrationIdCounter++,
+                eventId: parseInt(eventId),
+                studentId: student.id,
+                isAttended: false,
+                rating: null,
+                feedback: null
+            };
+            registrations.push(registration);
+            showModal('Success', `${student.name} has been registered for the event.`);
+            updateAttendanceSelectors(eventId);
+            updateDashboard();
+            document.getElementById('student-name').value = '';
+        }
+
+        // Function to mark attendance for a student
+        function markAttendance() {
+            const registrationId = document.getElementById('attendance-student').value;
+            if (!registrationId) {
+                showModal('Error', 'Please select a student to mark attendance.');
+                return;
+            }
+
+            const registration = registrations.find(r => r.id == registrationId);
+            if (registration) {
+                registration.isAttended = true;
+                showModal('Success', 'Attendance marked successfully.');
+                updateAttendanceSelectors(registration.eventId);
+                updateDashboard();
+            }
+        }
+
+        // Function to submit feedback for a student
+        function submitFeedback() {
+            const registrationId = document.getElementById('feedback-student').value;
+            const rating = document.getElementById('feedback-rating').value;
+            const feedback = document.getElementById('feedback-comment').value;
+
+            if (!registrationId || !rating) {
+                showModal('Error', 'Please select a student and provide a rating.');
+                return;
+            }
+
+            const registration = registrations.find(r => r.id == registrationId);
+            if (registration) {
+                if (!registration.isAttended) {
+                    showModal('Error', 'Cannot submit feedback for a student who has not attended.');
+                    return;
+                }
+                registration.rating = parseInt(rating);
+                registration.feedback = feedback;
+                showModal('Success', 'Feedback submitted successfully.');
+                updateDashboard();
+            }
+        }
+
+        // Function to update the event dropdown for the simulator
+        function updateEventSelector() {
+            const selector = document.getElementById('event-selector');
+            selector.innerHTML = '<option value="">Select an Event</option>';
+            events.forEach(event => {
+                const option = document.createElement('option');
+                option.value = event.id;
+                option.innerText = event.name;
+                selector.appendChild(option);
+            });
+            document.getElementById('simulator').classList.remove('hidden');
+        }
+
+        // Function to update attendance/feedback dropdowns
+        function updateAttendanceSelectors(eventId) {
+            const attendanceSelector = document.getElementById('attendance-student');
+            const feedbackSelector = document.getElementById('feedback-student');
+            
+            attendanceSelector.innerHTML = '<option value="">Select a registered student</option>';
+            feedbackSelector.innerHTML = '<option value="">Select an attended student</option>';
+
+            const eventRegistrations = registrations.filter(r => r.eventId == eventId);
+            eventRegistrations.forEach(reg => {
+                const student = students.find(s => s.id === reg.studentId);
+                if (student) {
+                    // Populate attendance list for those not yet attended
+                    if (!reg.isAttended) {
+                        const option = document.createElement('option');
+                        option.value = reg.id;
+                        option.innerText = student.name;
+                        attendanceSelector.appendChild(option);
+                    }
+                    // Populate feedback list for those who have attended
+                    if (reg.isAttended) {
+                        const option = document.createElement('option');
+                        option.value = reg.id;
+                        option.innerText = student.name;
+                        feedbackSelector.appendChild(option);
+                    }
+                }
+            });
+        }
+
+        // Listener for event selector change to update student lists
+        document.getElementById('event-selector').addEventListener('change', (e) => {
+            const eventId = e.target.value;
+            if (eventId) {
+                updateAttendanceSelectors(eventId);
+            }
+        });
+
+        // Function to generate and display all reports
+        function updateDashboard() {
+            const reportContainer = document.getElementById('report-container');
+            reportContainer.innerHTML = '';
+
+            // Event Popularity Report (Sorted by registrations)
+            const popularityReport = events.map(event => {
+                const registeredCount = registrations.filter(r => r.eventId === event.id).length;
+                return {
+                    eventName: event.name,
+                    registrations: registeredCount
+                };
+            }).sort((a, b) => b.registrations - a.registrations);
+
+            const popularityHTML = popularityReport.map(report => `
+                <div class="bg-white shadow-md rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2">Registrations: ${report.eventName}</h3>
+                    <p class="text-gray-600">${report.registrations} registrations</p>
+                </div>
+            `).join('');
+
+            // Attendance Report
+            const attendanceReport = events.map(event => {
+                const totalRegistrations = registrations.filter(r => r.eventId === event.id).length;
+                const attendedCount = registrations.filter(r => r.eventId === event.id && r.isAttended).length;
+                const attendancePercentage = totalRegistrations > 0 ? ((attendedCount / totalRegistrations) * 100).toFixed(0) : 0;
+                return {
+                    eventName: event.name,
+                    percentage: attendancePercentage
+                };
+            });
+
+            const attendanceHTML = attendanceReport.map(report => `
+                <div class="bg-white shadow-md rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2">Attendance: ${report.eventName}</h3>
+                    <p class="text-gray-600">${report.percentage}% attendance</p>
+                </div>
+            `).join('');
+
+            // Average Feedback Report
+            const feedbackReport = events.map(event => {
+                const eventRegistrations = registrations.filter(r => r.eventId === event.id && r.rating !== null);
+                const totalRatings = eventRegistrations.reduce((sum, r) => sum + r.rating, 0);
+                const avgRating = eventRegistrations.length > 0 ? (totalRatings / eventRegistrations.length).toFixed(1) : 'N/A';
+                return {
+                    eventName: event.name,
+                    avgRating: avgRating
+                };
+            });
+
+            const feedbackHTML = feedbackReport.map(report => `
+                <div class="bg-white shadow-md rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2">Feedback: ${report.eventName}</h3>
+                    <p class="text-gray-600">Average rating: ${report.avgRating} / 5</p>
+                </div>
+            `).join('');
+
+            // Student Participation Report (Bonus)
+            const studentParticipation = students.map(student => {
+                const attendedEvents = registrations.filter(r => r.studentId === student.id && r.isAttended).length;
+                return {
+                    studentName: student.name,
+                    attendedCount: attendedEvents
+                };
+            }).sort((a, b) => b.attendedCount - a.attendedCount);
+            
+            const participationHTML = `
+                <div class="md:col-span-2 lg:col-span-3 bg-white shadow-md rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2">Student Participation Report</h3>
+                    <ul class="list-disc list-inside text-gray-600">
+                        ${studentParticipation.map(item => `<li>${item.studentName}: attended ${item.attendedCount} events</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            reportContainer.innerHTML = popularityHTML + attendanceHTML + feedbackHTML + participationHTML;
+        }
+
+        // Initial dashboard render
+        updateDashboard();
+    </script>
+</body>
+</html>
